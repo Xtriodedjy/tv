@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xtrio Ludo — visual preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+      color: #20213a;
+      background: #e9e7f2;
+      --purple: #6655d8;
+      --muted: #77788d;
+      --blue: #4070f4;
+      --red: #f25b5b;
+      --green: #26b17f;
+      --gold: #f5b13d;
+      --pale-blue: #e9eeff;
+      --pale-red: #ffe9e8;
+      --pale-green: #e4f7ef;
+      --pale-gold: #fff1d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+      place-items: center;
+    }
+
+    .preview {
+      width: min(100%, 400px);
+      padding: 0 15px 20px;
+      overflow: hidden;
+      border: 8px solid #252439;
+      border-radius: 34px;
+      background: #f6f4ff;
+      box-shadow: 0 20px 70px #17162635;
+    }
+
+    .status {
+      height: 24px;
+      margin: 0 -7px;
+      color: #77788d;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .topbar, .row, .opponents, .choices, .stats, .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar { height: 56px; }
+    .brand { font-size: 19px; font-weight: 850; letter-spacing: -.5px; }
+    .brand span { color: var(--purple); }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #eae7ff;
+      color: var(--purple);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    h1 { margin: 14px 0 3px; font-size: 33px; line-height: 1.15; letter-spacing: -.8px; }
+    .subtitle { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
+    .card { margin: 12px 0; padding: 19px 20px; border-radius: 20px; background: white; }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .9px; }
+    .row { margin-top: 9px; }
+    .label { font-size: 15px; font-weight: 700; }
+    .amount { color: var(--purple); font-size: 14px; font-weight: 700; }
+    .stepper { gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .step {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 50%;
+      background: #f1efff;
+      color: #20213a;
+      font-size: 21px;
+    }
+    .section-label { margin: 21px 4px 9px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .9px; }
+    .choices { gap: 7px; }
+    .choice {
+      flex: 1;
+      padding: 11px 6px;
+      border: 0;
+      border-radius: 14px;
+      background: white;
+      color: #20213a;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .choice.active { background: var(--purple); color: white; }
+    .rules { margin-top: 21px; padding: 15px 18px; }
+    .rules p { margin: 8px 0 0; font-size: 13px; }
+    .rules .eyebrow { margin-bottom: 12px; }
+    .primary {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 17px;
+      background: var(--purple);
+      color: white;
+      font-size: 16px;
+      font-weight: 750;
+    }
+    .foot { margin: 12px 0 3px; color: var(--muted); font-size: 10px; text-align: center; }
+
+    #game { display: none; }
+    .board {
+      display: block;
+      width: 100%;
+      margin: 6px auto 15px;
+      border-radius: 20px;
+      background: white;
+    }
+    .current {
+      padding: 13px 15px;
+      border-radius: 17px;
+      background: white;
+    }
+    .turn { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 750; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .turn-copy { margin: 6px 0 0 21px; color: var(--muted); font-size: 11px; }
+    .actions { gap: 12px; margin-top: 13px; }
+    .die {
+      display: grid;
+      width: 76px;
+      height: 72px;
+      flex: none;
+      border-radius: 16px;
+      background: white;
+      color: #20213a;
+      font-size: 28px;
+      font-weight: 800;
+      place-items: center;
+    }
+    .roll { margin: 0; flex: 1; min-height: 62px; }
+    .stats { justify-content: flex-start; gap: 12px; padding: 13px 5px 0; }
+    .stat {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      color: white;
+      font-size: 11px;
+      font-weight: 750;
+      place-items: center;
+    }
+    .stat-caption { margin: 5px 0 0; color: var(--muted); font-size: 9px; font-weight: 700; text-align: center; }
+
+    @media (max-height: 780px) {
+      body { padding: 10px 12px; }
+      .preview { padding-bottom: 12px; }
+      h1 { margin-top: 8px; font-size: 29px; }
+      .subtitle { margin-bottom: 12px; }
+      .rules { margin-top: 14px; padding: 11px 16px; }
+      .rules p { margin-top: 5px; font-size: 12px; }
+      .primary { margin-top: 12px; min-height: 48px; }
+      .section-label { margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="preview" aria-label="Xtrio Ludo preview">
+    <div class="status">9:41　　● ● ●</div>
+    <header class="topbar">
+      <div class="brand"><span>XTRIO</span> LUDO</div>
+      <span class="badge" id="badge">OFFLINE</span>
+    </header>
+
+    <section id="menu">
+      <h1>Roll. Race. Win.</h1>
+      <p class="subtitle">A little luck. A lot of fun.</p>
+
+      <div class="card">
+        <div class="eyebrow">PLAY AGAINST BOTS</div>
+        <div class="row">
+          <div>
+            <div class="label">Number of opponents</div>
+            <div class="amount" id="opponentCount">You + 1 bot</div>
+          </div>
+          <div class="opponents">
+            <button class="step" id="less" aria-label="Fewer opponents">−</button>
+            <button class="step" id="more" aria-label="More opponents">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">BOT DIFFICULTY</div>
+      <div class="choices" id="difficulties">
+        <button class="choice" data-difficulty="Easy">Easy</button>
+        <button class="choice active" data-difficulty="Normal">Normal</button>
+        <button class="choice" data-difficulty="Hard">Hard</button>
+      </div>
+
+      <div class="card rules">
+        <div class="eyebrow">HOW TO PLAY</div>
+        <p>Roll a 6 to bring a token out.</p>
+        <p>Race all 4 tokens to the center.</p>
+        <p>Land on rivals to send them home.</p>
+      </div>
+
+      <button class="primary" id="start">Start a game</button>
+      <p class="foot">Classic rules　•　2–4 players　•　No internet needed</p>
+    </section>
+
+    <section id="game">
+      <svg class="board" viewBox="0 0 370 370" role="img" aria-label="Colorful Ludo game board">
+        <defs>
+          <clipPath id="boardClip"><rect x="3" y="3" width="364" height="364" rx="24"/></clipPath>
+        </defs>
+        <g clip-path="url(#boardClip)">
+          <rect x="3" y="3" width="364" height="364" fill="#fff"/>
+          <rect x="12" y="208" width="73" height="104" rx="13" fill="#e9eeff"/>
+          <rect x="23" y="219" width="51" height="82" rx="10" fill="#fff"/>
+          <rect x="12" y="13" width="73" height="98" rx="13" fill="#ffe9e8"/>
+          <rect x="23" y="24" width="51" height="76" rx="10" fill="#fff"/>
+          <rect x="285" y="13" width="73" height="98" rx="13" fill="#e4f7ef"/>
+          <rect x="296" y="24" width="51" height="76" rx="10" fill="#fff"/>
+          <rect x="285" y="208" width="73" height="104" rx="13" fill="#fff1d9"/>
+          <rect x="296" y="219" width="51" height="82" rx="10" fill="#fff"/>
+          <circle cx="185" cy="185" r="143" fill="none" stroke="#f2f1f7" stroke-width="14"/>
+          <path fill="none" stroke="#4070f4" stroke-width="11" stroke-linecap="round" d="M185 324 L185 249 L185 216"/>
+          <path fill="none" stroke="#f25b5b" stroke-width="11" stroke-linecap="round" d="M39 185 L114 185 L147 185"/>
+          <path fill="none" stroke="#26b17f" stroke-width="11" stroke-linecap="round" d="M185 39 L185 114 L185 147"/>
+          <path fill="none" stroke="#f5b13d" stroke-width="11" stroke-linecap="round" d="M331 185 L256 185 L223 185"/>
+          <g id="spaces"></g>
+          <g fill="#4070f4" stroke="#fff" stroke-width="3">
+            <circle cx="34" cy="254" r="11"/><circle cx="62" cy="254" r="11"/>
+            <circle cx="34" cy="281" r="11"/><circle cx="62" cy="281" r="11"/>
+          </g>
+          <g fill="#f25b5b" stroke="#fff" stroke-width="3">
+            <circle cx="34" cy="47" r="11"/><circle cx="62" cy="47" r="11"/>
+            <circle cx="34" cy="76" r="11"/><circle cx="62" cy="76" r="11"/>
+          </g>
+          <g fill="#26b17f" stroke="#fff" stroke-width="3">
+            <circle cx="308" cy="47" r="11"/><circle cx="336" cy="47" r="11"/>
+            <circle cx="308" cy="76" r="11"/><circle cx="336" cy="76" r="11"/>
+          </g>
+          <g fill="#f5b13d" stroke="#fff" stroke-width="3">
+            <circle cx="308" cy="254" r="11"/><circle cx="336" cy="254" r="11"/>
+            <circle cx="308" cy="281" r="11"/><circle cx="336" cy="281" r="11"/>
+          </g>
+          <path d="M185 156 L214 185 L185 214 Z" fill="#26b17f"/>
+          <path d="M214 185 L185 214 L156 185 Z" fill="#f5b13d"/>
+          <path d="M185 214 L156 185 L185 156 Z" fill="#f25b5b"/>
+          <path d="M156 185 L185 156 L214 185 Z" fill="#4070f4"/>
+          <circle cx="185" cy="185" r="12" fill="white"/>
+          <g id="playToken">
+            <circle id="tokenHalo" cx="185" cy="324" r="14" fill="#6655d8" opacity=".24"/>
+            <circle id="token" cx="185" cy="324" r="10" fill="#4070f4" stroke="white" stroke-width="3"/>
+          </g>
+        </g>
+        <rect x="3" y="3" width="364" height="364" rx="24" fill="none" stroke="#eeecf5" stroke-width="2"/>
+      </svg>
+
+      <div class="current">
+        <div class="row" style="margin:0">
+          <div>
+            <div class="turn"><span class="dot" style="background:#4070f4"></span><span id="turnName">Your turn</span></div>
+            <div class="turn-copy" id="turnMessage">Roll a six to bring out a token.</div>
+          </div>
+          <span class="badge">0/4 HOME</span>
+        </div>
+      </div>
+      <div class="actions">
+        <div class="die" id="die">?</div>
+        <button class="primary roll" id="roll">Roll dice</button>
+      </div>
+      <div class="stats">
+        <span class="stat" style="background:#4070f4">0</span>
+        <span class="stat" style="background:#ffe9e8;color:#f25b5b">0</span>
+      </div>
+      <p class="stat-caption">TOKENS HOME</p>
+      <button class="primary" id="back" style="margin-top:7px;min-height:42px;font-size:13px">← Back to menu</button>
+    </section>
+  </main>
+
+  <script>
+    const menu = document.getElementById("menu");
+    const game = document.getElementById("game");
+    const badge = document.getElementById("badge");
+    const opponentCount = document.getElementById("opponentCount");
+    const die = document.getElementById("die");
+    const rollButton = document.getElementById("roll");
+    const message = document.getElementById("turnMessage");
+    const token = document.getElementById("token");
+    const halo = document.getElementById("tokenHalo");
+    let opponents = 1;
+    let difficulty = "Normal";
+    let progress = 0;
+    let diceRoll = 0;
+
+    document.getElementById("less").onclick = () => {
+      opponents = Math.max(1, opponents - 1);
+      opponentCount.textContent = `You + ${opponents} ${opponents === 1 ? "bot" : "bots"}`;
+    };
+    document.getElementById("more").onclick = () => {
+      opponents = Math.min(3, opponents + 1);
+      opponentCount.textContent = `You + ${opponents} bots`;
+    };
+    document.querySelectorAll(".choice").forEach(button => {
+      button.onclick = () => {
+        document.querySelectorAll(".choice").forEach(choice => choice.classList.remove("active"));
+        button.classList.add("active");
+        difficulty = button.dataset.difficulty;
+      };
+    });
+
+    function setTokenPosition(position) {
+      const angle = Math.PI / 2 + (position % 52) * (2 * Math.PI / 52);
+      const x = 185 + 143 * Math.cos(angle);
+      const y = 185 + 143 * Math.sin(angle);
+      token.setAttribute("cx", x);
+      token.setAttribute("cy", y);
+      halo.setAttribute("cx", x);
+      halo.setAttribute("cy", y);
+    }
+
+    const spaces = document.getElementById("spaces");
+    for (let index = 0; index < 52; index++) {
+      const angle = Math.PI / 2 + index * (2 * Math.PI / 52);
+      const space = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      const color = index === 0 ? "#4070f4" : index === 13 ? "#f25b5b"
+        : index === 26 ? "#26b17f" : index === 39 ? "#f5b13d"
+          : [8, 21, 34, 47].includes(index) ? "#fff1d9" : "#f7f6fb";
+      space.setAttribute("cx", 185 + 143 * Math.cos(angle));
+      space.setAttribute("cy", 185 + 143 * Math.sin(angle));
+      space.setAttribute("r", "7.5");
+      space.setAttribute("fill", color);
+      space.setAttribute("stroke", "#dedce8");
+      space.setAttribute("stroke-width", ".7");
+      spaces.appendChild(space);
+    }
+
+    document.getElementById("start").onclick = () => {
+      menu.style.display = "none";
+      game.style.display = "block";
+      badge.textContent = `${difficulty.toUpperCase()} BOT`;
+    };
+    document.getElementById("back").onclick = () => {
+      game.style.display = "none";
+      menu.style.display = "block";
+      die.textContent = "?";
+      message.textContent = "Roll a six to bring out a token.";
+      rollButton.textContent = "Roll dice";
+      progress = 0;
+      diceRoll = 0;
+      setTokenPosition(0);
+    };
+    rollButton.onclick = () => {
+      diceRoll = Math.floor(Math.random() * 6) + 1;
+      die.textContent = diceRoll;
+      if (progress === 0 && diceRoll === 6) {
+        progress = 1;
+        token.style.display = "block";
+        halo.style.display = "block";
+        message.textContent = "You rolled 6. Tap your token to move.";
+        rollButton.textContent = "Move token";
+        rollButton.onclick = () => {
+          progress = 1;
+          setTokenPosition(progress * 3);
+          message.textContent = "Your turn! Roll again.";
+          rollButton.textContent = "Roll again";
+          rollButton.onclick = rollAgain;
+        };
+        return;
+      }
+      if (progress === 0) {
+        message.textContent = `You rolled ${diceRoll}. Roll a 6 to start.`;
+      } else {
+        progress += diceRoll;
+        setTokenPosition(progress * 3);
+        message.textContent = `You rolled ${diceRoll}. Token moved!`;
+        rollButton.textContent = diceRoll === 6 ? "Roll again" : "Next turn";
+      }
+    };
+    function rollAgain() {
+      rollButton.onclick = () => {
+        const value = Math.floor(Math.random() * 6) + 1;
+        die.textContent = value;
+        progress += value;
+        setTokenPosition(progress * 3);
+        message.textContent = `You rolled ${value}. Token moved!`;
+      };
+      rollButton.onclick();
+    }
+  </script>
+</body>
+</html>
